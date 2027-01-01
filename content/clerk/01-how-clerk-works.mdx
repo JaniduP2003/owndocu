@@ -1,0 +1,43 @@
+# How Clerk works
+
+Clerk signs users in with two tokens. One is long-lived and proves who the browser is. The other is short-lived and goes to your backend.
+
+**The two APIs**
+
+- **Frontend API (FAPI):** your app has its own copy, which runs single-user flows such as sign-up.
+- **Backend API (BAPI):** admin work, such as banning users, goes here; it needs the secret key and must stay on the server.
+
+**The two tokens** (both are JWTs: signed text that a server can check)
+
+| | Client token | Session token |
+|---|---|---|
+| Cookie | `__client` | `__session` |
+| Domain | FAPI | Your app |
+| Lifetime | Follows the session | 60 seconds |
+| Readable by JavaScript | No (HttpOnly) | Yes |
+
+## Usage in code
+
+```ts
+import { auth } from '@clerk/nextjs/server'
+
+export async function GET() {
+  const { isAuthenticated, userId: signedInUserId } = await auth()
+
+  if (!isAuthenticated) {
+    return new Response('Unauthorized', { status: 401 })
+  }
+
+  return Response.json({ signedInUserId })
+}
+```
+
+## Behaviour that matters
+
+- **Refresh:** the SDK requests a new session token roughly every 50 seconds and stops when the tab closes.
+- **Handshake:** in server-rendered apps, your server cannot pass `__client` to FAPI, so it redirects the browser there to collect a new session token.
+- **Revoking:** a signed token stays valid until it expires. The short lifetime limits the damage if one is stolen.
+- **Publishable key:** this only encodes the FAPI address, so it is safe to expose.
+- **Trap:** development instances put a token in the query string, so never ship one to production.
+
+<Show n={1} />

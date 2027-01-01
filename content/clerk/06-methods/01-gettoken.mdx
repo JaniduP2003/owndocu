@@ -1,0 +1,43 @@
+# getToken()
+
+`clerkClient.sessions.getToken()` asks Clerk's Backend API (server-only) for a token for one session. The token is a JWT, a signed string that proves who the user is.
+
+```ts
+getToken(sessionId: string, template?: string, expiresInSeconds?: number): Promise<Token>
+```
+
+- `sessionId` (required): the session to get the token for.
+- `template` (optional): the name of a JWT template from the Clerk Dashboard. A template sets which data goes into the token.
+- `expiresInSeconds` (optional): how long the token lasts. If you leave it out, the default applies.
+
+It returns a Promise of a `Token` object. The string is in its `jwt` property.
+
+<Show n={1} />
+
+## Usage in code
+
+Your project does not use Clerk, so this is an example for a Next.js server route:
+
+```ts
+import { auth, clerkClient } from '@clerk/nextjs/server'
+
+export async function GET() {
+  const { sessionId } = await auth()
+  if (!sessionId) return new Response('Unauthorized', { status: 401 })
+
+  const client = await clerkClient()
+  const token = await client.sessions.getToken(sessionId, 'my-template')
+
+  return Response.json({ jwt: token.jwt })
+}
+```
+
+## Behaviour that matters
+
+- **Server only.** It uses your secret key, so never call it in browser code.
+- **Do not trust a `sessionId` from the client.** Anyone who sends another user's ID could get that user's token. Take it from `auth()`.
+- **It returns an object, not a string.** Send `token.jwt`.
+- **It can fail.** An unknown or ended session, or a wrong template name, makes the Promise reject. Use `try/catch`.
+- **For the current user, there is a shorter way:** `const { getToken } = await auth()`, then `await getToken()`. This one returns the string itself.
+
+<Show n={2} />

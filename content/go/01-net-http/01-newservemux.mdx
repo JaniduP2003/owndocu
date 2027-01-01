@@ -1,0 +1,47 @@
+# http.NewServeMux
+
+`NewServeMux` creates a new, empty router. Go calls this router a `ServeMux` (HTTP request multiplexer). It reads each incoming request and sends it to the handler with the matching pattern.
+
+```go
+func NewServeMux() *ServeMux
+```
+
+It takes no parameters and returns a pointer to a `ServeMux`.
+
+<Show n={1} />
+
+## Usage in your code
+
+```go
+router := http.NewServeMux()
+router.HandleFunc("GET /auth/healthz", handler.Healthz)
+router.HandleFunc("GET /auth/verify", handler.Verify(clerk.Verify))
+serve(port, router)
+```
+
+The steps are:
+
+1. Create the router.
+2. Register each route.
+3. Give the router to the server.
+
+<Show n={2} />
+
+## Why the server accepts it
+
+A `ServeMux` has a `ServeHTTP` method, so it satisfies the `http.Handler` interface. You can use it anywhere Go expects a handler, including inside middleware.
+
+## Why not use the default router
+
+Go also has a global router, `http.DefaultServeMux`. The package function `http.HandleFunc` registers routes on it. Any imported package can add routes to that global router without your knowledge. For example, importing `net/http/pprof` adds debugging routes.
+
+A router from `NewServeMux` is private. It contains only the routes that you register, so it is safer and easier to understand.
+
+## What it does for you
+
+- Matches methods and paths.
+- Reads path wildcards, such as `{id}`.
+- Replies `404 Not Found` for unknown paths.
+- Replies `405 Method Not Allowed` for wrong methods.
+
+No third-party router is necessary for this project.

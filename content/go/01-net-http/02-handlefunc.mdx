@@ -1,0 +1,43 @@
+# ServeMux.HandleFunc
+
+`HandleFunc` connects a URL pattern to a function. When a request matches the pattern, the router calls that function.
+
+```go
+func (mux *ServeMux) HandleFunc(pattern string, handler func(ResponseWriter, *Request))
+```
+
+## Parameters
+
+- **pattern**: has the form `[METHOD ][HOST]/[PATH]`. Only the path is required.
+- **handler**: a function that receives a `ResponseWriter` (to write the reply) and a `*Request` (the incoming data).
+
+<Show n={1} />
+
+## Usage in your code
+
+```go
+router.HandleFunc("GET /auth/healthz", handler.Healthz)
+router.HandleFunc("GET /auth/verify", handler.Verify(clerk.Verify))
+```
+
+The first line passes `Healthz` itself, without calling it. The second line calls `handler.Verify` once at startup. It returns the handler function, with `clerk.Verify` inside it.
+
+<Show n={2} />
+
+## Matching rules
+
+- `GET` matches both `GET` and `HEAD` requests.
+- If the path matches but the method does not, the router replies `405 Method Not Allowed`.
+- An unknown path gets `404 Not Found`.
+- `{id}` matches one path segment. Read it with `request.PathValue("id")`.
+- `{path...}` matches the rest of the path.
+- A trailing slash, such as `/static/`, matches everything under that prefix.
+- When two patterns match, the more specific one wins.
+
+## Panics
+
+`HandleFunc` panics if a pattern is invalid or conflicts with a registered pattern. This happens at startup, so you find the mistake immediately.
+
+## Version
+
+Method and wildcard patterns require Go 1.22 or later.

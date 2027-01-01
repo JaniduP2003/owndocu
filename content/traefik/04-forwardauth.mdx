@@ -1,0 +1,110 @@
+# ForwardAuth
+
+ForwardAuth is a middleware (a step that runs before your backend). It asks a separate auth server whether each request is allowed. A `2XX` answer lets the request through. Any other answer goes straight back to the client.
+
+```yaml
+forwardAuth:
+  address: "<auth server URL>"
+```
+
+**Main options** (only `address` is required)
+
+| Option | What it does | Default |
+|---|---|---|
+| `address` | URL of the auth server | none |
+| `authResponseHeaders` | Headers copied from the auth answer to your backend | none |
+| `authRequestHeaders` | Limits which request headers the auth server sees | all sent |
+| `addAuthCookiesToResponse` | Auth server cookies passed to the client | none |
+| `authSigninURL` | Where to redirect on a `401` | none |
+| `forwardBody` | Also sends the request body | `false` |
+| `maxBodySize` | Body size limit, in bytes | unlimited |
+| `maxResponseBodySize` | Auth answer size limit, in bytes | unlimited |
+| `trustForwardHeader` | Trusts `X-Forwarded-*` headers | unset |
+
+**What the auth server receives:** `X-Forwarded-Method`, `-Proto`, `-Host`, `-Uri` and `-For`.
+
+<Show n={1} />
+
+## Usage in code
+
+Each example defines the same login check and passes the user's ID to the backend.
+
+**Structured (YAML)**
+
+<Show n={2} />
+
+```yaml
+http:
+  middlewares:
+    login-check:
+      forwardAuth:
+        address: "http://auth-server:4000/verify"
+        authResponseHeaders:
+          - X-User-Id
+        maxResponseBodySize: 1048576
+```
+
+**Structured (TOML)**
+
+<Show n={3} />
+
+```toml
+[http.middlewares.login-check.forwardAuth]
+  address = "http://auth-server:4000/verify"
+  authResponseHeaders = ["X-User-Id"]
+  maxResponseBodySize = 1048576
+```
+
+**Labels** (Docker)
+
+<Show n={4} />
+
+```yaml
+labels:
+  - "traefik.http.middlewares.login-check.forwardauth.address=http://auth-server:4000/verify"
+  - "traefik.http.middlewares.login-check.forwardauth.authResponseHeaders=X-User-Id"
+  - "traefik.http.middlewares.login-check.forwardauth.maxResponseBodySize=1048576"
+```
+
+**Tags** (Consul Catalog, Nomad)
+
+<Show n={5} />
+
+```json
+{
+  "Tags": [
+    "traefik.http.middlewares.login-check.forwardauth.address=http://auth-server:4000/verify",
+    "traefik.http.middlewares.login-check.forwardauth.authResponseHeaders=X-User-Id",
+    "traefik.http.middlewares.login-check.forwardauth.maxResponseBodySize=1048576"
+  ]
+}
+```
+
+**Kubernetes**
+
+<Show n={6} />
+
+```yaml
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: login-check
+spec:
+  forwardAuth:
+    address: http://auth-server.default.svc.cluster.local:4000/verify
+    authResponseHeaders:
+      - X-User-Id
+    maxResponseBodySize: 1048576
+```
+
+## Behaviour that matters
+
+- **Attach it:** defining the middleware does nothing alone. Add `login-check` to a router's `middlewares` list.
+- **Size limits:** set them. Unlimited bodies can exhaust memory. Going over either limit returns `401`.
+- **`forwardBody`:** Traefik reads the whole body first, so streaming breaks.
+- **`trustForwardHeader`:** it is deprecated, but leaving it unset logs a startup warning. The docs say to set `forwardedHeaders.trustedIPs` on the entryPoint, then set this to `true`.
+- **Header spoofing:** a client can send `X_User_Id`, which some backends read as `X-User-Id`. Set `aliasHeadersStrategy` to `delete` or `reject` on the entryPoint.
+- **Regex trap:** `authResponseHeadersRegex` matches part of a name. Use `^` and `$` for a full match.
+- **Kubernetes only:** `tls.caSecret` and `tls.certSecret`.
+
+**Version:** the page you pasted is for Traefik v3.8.

@@ -1,0 +1,54 @@
+# Component Reference
+
+This page is the index of Clerk's ready-made UI components for sign-in, profiles and Organizations (teams of users).
+
+**Main groups (Next.js)**
+
+| Group | Examples |
+|---|---|
+| Authentication | `<SignIn />`, `<SignUp />`, `<GoogleOneTap />`, `<Waitlist />` |
+| User | `<UserButton />`, `<UserProfile />`, `<UserAvatar />` |
+| Organization | `<OrganizationSwitcher />`, `<OrganizationProfile />`, `<CreateOrganization />` |
+| Control | `<Show />`, `<ClerkLoaded />`, `<RedirectToSignIn />` |
+| Unstyled | `<SignInButton />`, `<SignInWithMetamaskButton />` |
+
+There are also Billing, API Keys and Utilities groups.
+
+## Usage in code
+
+```tsx
+import { ClerkProvider, Show, SignInButton, UserButton } from '@clerk/nextjs'
+import { Suspense } from 'react'
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <ClerkProvider>
+          <header>
+            <Suspense>
+              <Show when="signed-out">
+                <SignInButton />
+              </Show>
+              <Show when="signed-in">
+                <UserButton />
+              </Show>
+            </Suspense>
+          </header>
+          {children}
+        </ClerkProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+## Behaviour that matters
+
+- **Provider:** put components inside `<ClerkProvider>`, which gives them the auth state.
+- **Suspense:** `<Show>` reads the request. With Next.js Cache Components on, `next build` fails without `<Suspense>` around it.
+- **Default links:** with no sign-in URL set, `<SignInButton />` opens the Account Portal.
+- **Security trap:** `<Show>` only controls what appears on screen. Check auth on the server too.
+- **Expo:** most web components fail in native builds, which have their own set.
+
+<Show n={1} />

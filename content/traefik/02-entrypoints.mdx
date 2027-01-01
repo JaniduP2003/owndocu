@@ -1,0 +1,58 @@
+# EntryPoints
+
+An entryPoint is a port where Traefik listens for incoming traffic. Routers (rules that choose a backend) attach to entryPoints to receive requests.
+
+```yaml
+entryPoints:
+  <name>:
+    address: "[host]:port[/tcp|/udp]"
+```
+
+**Main options**
+
+| Option | What it does | Default |
+|---|---|---|
+| `address` | Port to listen on; the only option every entryPoint needs | TCP if no protocol is given |
+| `asDefault` | Used by routers that name no entryPoint | `false` |
+| `http.redirections.entryPoint.to` | Sends all requests to another entryPoint or port | none |
+| `http.tls` | Turns on TLS (encryption) for every attached router | none |
+| `http.middlewares` | Runs these request steps before each router's own | none |
+| `forwardedHeaders.trustedIPs` | IPs whose `X-Forwarded-*` headers are trusted | none |
+| `transport.respondingTimeouts.readTimeout` | Maximum time to read a request | `60s` |
+
+<Show n={1} />
+
+## Usage in code
+
+```yaml
+entryPoints:
+  public-http:
+    address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: public-https
+          scheme: https
+
+  public-https:
+    address: ":443"
+    http:
+      tls: {}
+      aliasHeadersStrategy: delete
+```
+
+Port 80 redirects everything to HTTPS on port 443.
+
+<Show n={2} />
+
+## Behaviour that matters
+
+- **Default list:** if no entryPoint sets `asDefault`, all HTTP/TCP ones are defaults, except the built-in `traefik`.
+- **TLS does not merge:** a router with its own `tls` section, even an empty one, replaces the entryPoint's TLS settings.
+- **Certificates:** with none set, Traefik makes a self-signed one. Do not use it in production.
+- **Middleware names:** include the provider, such as `strip@file`.
+- **Header spoofing:** some backends read `X_Auth_User` as `X-Auth-User`. The default, `keep`, lets both through. `delete` also drops legitimate headers with underscores.
+- **Unsafe in production:** `forwardedHeaders.insecure`, `proxyProtocol.insecure` and `sanitizePath: false`.
+- **HTTP/3:** needs TLS, and also takes the same port number on UDP.
+
+**Version:** the page you pasted is for Traefik v3.8.

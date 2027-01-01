@@ -1,0 +1,63 @@
+# Traefik with Docker
+
+Traefik is a **reverse proxy**: a server that receives requests and passes each one to the right container. It watches Docker and builds its routes from container **labels** (key-value notes on a container).
+
+```yaml
+# docker-compose.yml
+services:
+  traefik:
+    image: traefik:v3.8
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+```
+
+## Settings
+
+- `api.insecure`: serves the dashboard on port 8080 with no login.
+- `providers.docker`: reads routes from Docker.
+- `entrypoints.web.address`: the port Traefik listens on. `web` is just a name.
+- `docker.sock`: lets Traefik see containers start and stop.
+
+<Show n={1} />
+
+## Usage in code
+
+```yaml
+# whoami.yml
+services:
+  whoami:
+    image: traefik/whoami
+    labels:
+      - "traefik.http.routers.whoami.rule=Host(`whoami.localhost`)"
+```
+
+```bash
+docker compose up -d
+docker compose -f whoami.yml up -d
+curl http://whoami.localhost
+```
+
+The label creates a **router** (a matching rule) named `whoami`. Requests for that host go to this container, which needs no `ports` entry.
+
+<Show n={2} />
+
+Dashboard: `http://localhost:8080/dashboard/`
+
+<Show n={3} />
+
+## Behaviour that matters
+
+- **Development only:** do not use `api.insecure=true` in production.
+- **Same network:** Traefik must share a Docker network with the app. Keep both files in one folder so Compose uses the same default network. Otherwise, requests can time out.
+- **Exposed by default:** Traefik routes every container it finds. Set `--providers.docker.exposedbydefault=false`, then add `traefik.enable=true` to the ones you want.
+- **Socket access:** control of `docker.sock` is close to root access on the host.
+- **Backticks:** keep them around the host name in `Host()`.
+
+The network, exposure, socket and backtick notes are not from the attached page. I did not check them against the current docs.

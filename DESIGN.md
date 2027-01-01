@@ -1,0 +1,8 @@
+# Design: open book
+
+- **Colour:** paper `#ffffff`, ink `#16181a` and one accent per language: violet (home, Python), Go blue, pearl white (Clerk), black (Next.js), teal (Traefik). The desk around the page takes the language colour. Dark mode swaps paper and ink.
+- **Type:** Bricolage Grotesque headings, Atkinson Hyperlegible text, Geist Mono code. Code blocks are the exception: VS Code Light+ / Dark+ syntax colours.
+- **Layout:** coloured desk, page list on the left, one white sheet. From 1100px the sheet is a spread: text left, code right.
+- **Motion:** page turn between pages, sliding page list and links. All off with reduced motion.
+- **Mascots:** the Go gopher (`public/gopher.png`) on Go pages and a traffic-marshal gopher (`public/traefik-gopher.png`) on Traefik pages. Gopher design by Renee French, CC BY 4.0, credited on those pages.
+- **Tokens and rules:** `app/globals.css`.

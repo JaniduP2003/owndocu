@@ -1,0 +1,43 @@
+# Clerk cookies
+
+When you sign in, Clerk gives you **two cookies**. Think of a hotel.
+
+| Cookie      | What it is                                               | Hotel version                          | Lifetime                             |
+| ----------- | -------------------------------------------------------- | -------------------------------------- | ------------------------------------ |
+| `__client`  | A long-lived token that says "this browser is signed in" | Your booking at the front desk         | As long as your sign-in lasts (days) |
+| `__session` | The **JWT**, which says "this is user `user_123`"        | A door pass that stops working quickly | 60 seconds                           |
+
+```
+You sign in
+   │
+   ▼
+Clerk gives:  __client  (keep me signed in)
+              __session (JWT, 60 s)
+   │
+   ▼
+Every ~50 s the browser shows __client to Clerk
+Clerk gives back a new JWT
+```
+
+- **Your backend only ever sees the JWT.** The frontend sends it with each request, and `auth` checks it.
+- **`__client` goes only to Clerk.** Your code never reads it.
+
+> So when you close the browser and open it again, the old JWT is dead, but `__client` is still there. The browser shows it to Clerk, gets a new JWT, and you don't sign in again.
+
+<Show n={1} />
+
+## What the browser shows Clerk
+
+The browser shows Clerk the **`__client` cookie**.
+
+It's a small string that Clerk saved in your browser when you signed in. When the browser calls Clerk's server, it **automatically attaches** that cookie to the request. That's normal cookie behaviour, so you write no code for it.
+
+```
+Browser → Clerk:  "Here is my __client cookie. Give me a new JWT."
+Clerk:            checks that the sign-in is still active
+Clerk → Browser:  a new JWT (valid for 60 seconds)
+```
+
+It isn't your password or the old JWT. It's only the proof that **this browser already signed in**.
+
+<Show n={2} />

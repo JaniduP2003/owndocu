@@ -1,0 +1,48 @@
+# Clerk JWT
+
+A JWT (JSON Web Token) is a signed text string that proves who a user is. Clerk creates one when a user signs in. It has three parts, `header.payload.signature`, and `jwt.Verify` checks it.
+
+```go
+func Verify(ctx context.Context, params *VerifyParams) (*clerk.SessionClaims, error)
+```
+
+## Parameters and return value
+
+- `ctx`: cancels the work if the request ends.
+- `Token`: the JWT string.
+- `JWK`: the public key (JSON Web Key) that checks the signature.
+- Returns the **claims** (the facts inside the token), or an error.
+
+<Show n={1} />
+
+## Usage in your code
+
+In `auth/internal/gateway/clerk`:
+
+```go
+signingKey, err := findSigningPublicKey(ctx, token)
+claims, err := jwt.Verify(ctx, &jwt.VerifyParams{
+    Token: token,
+    JWK:   signingKey,
+})
+return claims.Subject, nil
+```
+
+(Error checks are left out here.)
+
+1. `findSigningPublicKey` reads the key ID with `jwt.Decode`, then gets the key from its cache or from Clerk.
+2. `jwt.Verify` checks the signature and expiry.
+3. `claims.Subject` is the Clerk user ID.
+
+<Show n={2} />
+
+The handler reads the token from `Authorization: Bearer <token>`. It replies `200` with `X-Clerk-Id`, or `401`.
+
+## Important behaviour
+
+- `jwt.Decode` does **not** verify anything. Never trust its result for identity.
+- A session token lives for 60 seconds. The frontend must get a fresh one.
+- The payload is only encoded, not encrypted. Anyone with the token can read it.
+- Never log the token.
+- `jwt.Verify` does not cache the key, so your code caches it for one hour.
+- Your project uses `clerk-sdk-go` v2.12.0.

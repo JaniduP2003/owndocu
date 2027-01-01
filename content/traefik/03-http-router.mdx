@@ -1,0 +1,62 @@
+# HTTP Router
+
+A router connects incoming requests to a service (the backend that answers them). It checks each request against a rule. On a match, it runs any middlewares (steps that check or change the request), then forwards it.
+
+```yaml
+http:
+  routers:
+    <router-name>:
+      rule: "<matcher>"
+      service: <service-name>
+```
+
+**Main options**
+
+| Option | What it does | Default |
+|---|---|---|
+| `rule` | Decides which requests match; required | none |
+| `service` | Where matched requests go; required | none |
+| `entryPoints` | Ports the router listens on | All entryPoints |
+| `priority` | Which router wins when several match; highest first | Rule length |
+| `middlewares` | Steps to run, in the order listed | none |
+| `tls` | Makes the router accept HTTPS only | none |
+| `tls.certResolver` | Gets certificates automatically | none |
+| `respondingTimeouts` | Replaces the entryPoint's timeouts | entryPoint values |
+| `parentRefs` | Makes this a child of other routers | none |
+
+<Show n={1} />
+
+## Usage in code
+
+```yaml
+http:
+  routers:
+    product-api-router:
+      entryPoints:
+        - public-https
+      rule: "Host(`example.com`) && PathPrefix(`/api`)"
+      service: product-api-service
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    product-api-service:
+      loadBalancer:
+        servers:
+          - url: "http://product-api:8080"
+```
+
+HTTPS requests to `example.com/api` go to the product API. The `letsencrypt` resolver and `public-https` entryPoint must already exist.
+
+<Show n={2} />
+
+## Behaviour that matters
+
+- **Default entryPoints:** if any entryPoint sets `asDefault: true`, only those are used, not all.
+- **Priority:** `0` is ignored, so rule length applies. Negative values work.
+- **TLS options:** these belong to the host name, not the router. Routers sharing a host and entryPoint must use the same ones.
+- **Timeouts:** `readTimeout` must not be longer than `writeTimeout`, or the router is disabled with an error.
+- **Streaming:** `writeTimeout` also cuts off SSE and gRPC streams. Leave it unset or `0` there. WebSockets are not affected.
+- **Names:** a router name cannot contain `@`.
+
+**Version:** the page you pasted is for Traefik v3.8.

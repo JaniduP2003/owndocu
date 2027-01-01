@@ -1,0 +1,43 @@
+# Core concepts
+
+This page covers the choices you make before building: how to add Clerk, where to configure it, and which objects you will use.
+
+**Ways to add Clerk**
+
+| Option | What you get | Control |
+|---|---|---|
+| Account Portal | Pages on Clerk's servers, on by default | Low |
+| Prebuilt components | UI you embed and brand; Clerk's suggestion for most apps | Medium |
+| Custom flows | Your own UI on top of the API | High |
+
+**Main parts**
+
+- **Dashboard:** turn on sign-in methods and manage users and Organizations here.
+- **Session token:** a short-lived JWT that identifies the user to your backend.
+- **Objects:** `Clerk`, `User` and `Session`. Hooks and helpers usually wrap them for you.
+
+## Usage in code
+
+```tsx
+'use client'
+import { useUser } from '@clerk/nextjs'
+
+export function WelcomeMessage() {
+  const { isLoaded, isSignedIn, user: signedInUser } = useUser()
+
+  if (!isLoaded) return <p>Loading...</p>
+  if (!isSignedIn) return <p>Please sign in.</p>
+
+  return <p>Hello {signedInUser.firstName}</p>
+}
+```
+
+`useUser()` is a hook that reads the `User` object in the browser.
+
+## Behaviour that matters
+
+- Check `isLoaded` first. Until it is true, the user's state is unknown.
+- The Account Portal only changes through Dashboard options. For more design control, use components.
+- You can mix options, such as a custom sign-in form with a prebuilt `<UserButton />`.
+
+<Show n={1} />

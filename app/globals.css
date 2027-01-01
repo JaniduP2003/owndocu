@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/* Paper, ink and one accent per language, except syntax colours in code blocks. Dark mode swaps paper and ink. */
+:root { --paper: #ffffff; --ink: #16181a; --accent: #4b2be0; --desk: var(--accent); --on-desk: #ffffff; --on-accent: #ffffff; color-scheme: light; }
+:root[data-theme="dark"] { --paper: #16181a; --ink: #ffffff; color-scheme: dark; }
+
+/* The language you are reading colours the desk around the page. Home and Python keep the violet above.
+   --accent is used on the white sheet, so Go takes the darker go.dev blue there. */
+.page[data-tech="go"] { --desk: #00add8; --on-desk: #16181a; --accent: #007d9c; }
+.page[data-tech="clerk"] { --desk: #f1ede4; --on-desk: #16181a; --accent: #16181a; }
+.page[data-tech="nextjs"] { --desk: #000000; --on-desk: #ffffff; --accent: #000000; }
+.page[data-tech="traefik"] { --desk: #24a1c1; --on-desk: #16181a; --accent: #1b7a92; }
+.page[data-tech="clerk"] .sheet { box-shadow: 0 10px 40px #16181a1f; }
+:root[data-theme="dark"] .page[data-tech="clerk"], :root[data-theme="dark"] .page[data-tech="nextjs"] { --accent: #f1ede4; --on-accent: #16181a; }
+.page { min-height: 100vh; background: var(--desk); }
+
+@layer base {
+  body { min-height: 100vh; background: var(--desk); color: var(--ink); font: 1.0625rem/1.65 var(--body), sans-serif; caret-color: var(--accent); }
+  ::selection { background: var(--ink); color: var(--paper); }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  a { text-underline-offset: 3px; }
+  h1, h2, h3, .brand { font-family: var(--head), sans-serif; line-height: 1.1; font-weight: 700; text-wrap: balance; }
+  h1 { font-size: 2.4rem; overflow-wrap: anywhere; margin-bottom: 1.5rem; }
+  h2 { font-size: 1.6rem; margin: 2.5rem 0 .75rem; }
+  h3 { font-size: 1.25rem; margin: 2rem 0 .5rem; }
+  p, ul, ol, table { margin-bottom: 1rem; }
+  article ul { list-style: disc; padding-left: 1.25rem; }
+  article ol { list-style: decimal; padding-left: 1.25rem; }
+  article a { color: var(--accent); text-decoration: underline; }
+  code, kbd { font-family: var(--mono), monospace; font-size: .9em; }
+  blockquote { border: 2px solid var(--accent); border-radius: 14px; padding: 1rem 1.25rem 0; margin-bottom: 1rem; }
+  table { display: block; overflow-x: auto; }
+  th, td { border: 1px solid; padding: .35rem .75rem; text-align: left; }
+  td code { overflow-wrap: anywhere; } /* long option names must not push the table off the page */
+}
+:root[data-theme="dark"] article a { color: inherit; }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; padding: 1rem 2rem; color: var(--on-desk); }
+header nav { display: flex; gap: 1.25rem; margin-right: auto; }
+.brand { font-size: 1.5rem; font-weight: 800; }
+header button { border: 1px solid; border-radius: 99px; padding: .25rem 1rem; cursor: pointer; }
+header a:hover, header button:hover, .menu a:hover { text-decoration: underline; }
+
+.book { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; padding: 0 1.5rem 1.5rem; perspective: 2400px; }
+.menu { color: var(--on-desk); align-self: start; animation: slide .5s cubic-bezier(.16, 1, .3, 1); }
+.menu summary { cursor: pointer; font-weight: 700; padding: .5rem .75rem; }
+.menu h2 { font-size: 1.6rem; margin: 1.5rem .75rem .35rem; }
+.menu h3 { display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; margin: .9rem .75rem .25rem 1.25rem; }
+.menu h3::after { content: ""; flex: 1; border-top: 2px solid; opacity: .35; } /* rule that sets a section heading apart */
+.menu a { font-size: .9rem; margin-left: .75rem; }
+.menu h3 ~ a { margin-left: 1.5rem; }
+/* a package is a folder you can close; the line shows what is inside it */
+.pkg { margin: .75rem 0 0 .75rem; }
+.menu .pkg summary { display: flex; align-items: center; gap: .45rem; padding: .3rem .25rem; font: 700 .95rem var(--mono), monospace; }
+.pkg summary::before { content: ""; width: .4rem; height: .4rem; border: solid; border-width: 0 2px 2px 0; rotate: -45deg; transition: rotate .2s; }
+.pkg[open] summary::before { rotate: 45deg; }
+.pkg svg { width: 1.1rem; height: 1.1rem; }
+.pkg small { margin-left: auto; font: .75rem var(--body), sans-serif; opacity: .8; }
+.pkg > div { margin-left: .45rem; border-left: 2px solid color-mix(in srgb, currentColor 35%, transparent); }
+.menu a { display: block; border-radius: 10px; padding: .4rem .75rem; transition: translate .2s; }
+.menu a:hover { translate: 6px 0; }
+.menu a[aria-current] { background: var(--on-desk); color: var(--desk); font-weight: 700; }
+
+.sheet { background: var(--paper); border-radius: 8px 24px 24px 8px; min-height: calc(100vh - 7rem); padding: 3rem clamp(1.25rem, 4vw, 4rem); display: flex; flex-direction: column; }
+.sheet footer { display: flex; justify-content: space-between; gap: 1rem; margin-top: auto; padding-top: 3rem; font-weight: 700; }
+.next { margin-left: auto; }
+.cover { margin: 0 1.5rem; }
+.cover ul { display: grid; gap: .5rem; font: 700 2rem var(--head), sans-serif; }
+.cover li a { display: inline-block; transition: translate .25s cubic-bezier(.16, 1, .3, 1); }
+.cover li a:hover { translate: 12px 0; color: var(--accent); }
+:root[data-theme="dark"] .cover li a:hover { color: inherit; }
+
+.code { margin-bottom: 1rem; min-width: 0; border: 2px solid var(--accent); border-radius: 14px; position: relative; }
+.bar { border-radius: 11px 11px 0 0; display: flex; justify-content: space-between; align-items: center; background: var(--accent); color: var(--on-accent); padding: .35rem .5rem .35rem 1.25rem; font: .8rem var(--mono), monospace; }
+.code pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem 1.25rem; font-size: .95rem; line-height: 1.8; tab-size: 4; }
+/* VS Code Light+ / Dark+ syntax colours */
+.code code span { color: var(--shiki-light); }
+:root[data-theme="dark"] .code code span { color: var(--shiki-dark); }
+.copy { background: var(--on-accent); color: var(--accent); border-radius: 99px; padding: .1rem .8rem; font: 700 .85rem var(--body), sans-serif; cursor: pointer; }
+.copy:hover { text-decoration: underline; }
+
+.show { border: 1px solid var(--accent); color: var(--accent); border-radius: 99px; padding: .15rem .9rem; font-size: .9rem; cursor: pointer; }
+.show[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+:root[data-theme="dark"] .show:not([aria-pressed="true"]) { color: inherit; }
+.code { transition: box-shadow .3s, background-color .3s; }
+.code.lit { background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+.page[data-tech="go"] { --mascot: url(/gopher.png); }
+.page[data-tech="traefik"] { --mascot: url(/traefik-gopher.png); } /* a marshal, directing traffic */
+
+/* A gopher reads along on Go and Traefik pages: it hangs upside down over the empty right page,
+   and pops up on the code block you ask to highlight. */
+.page:is([data-tech="go"], [data-tech="traefik"]) .code.lit::before { content: ""; position: absolute; bottom: 100%; right: 1.5rem; z-index: 1; width: 84px; height: 66px; background: var(--mascot) top / 84px no-repeat; pointer-events: none; animation: peek .3s cubic-bezier(.16, 1, .3, 1); }
+@media (min-width: 1100px) {
+  .page:is([data-tech="go"], [data-tech="traefik"]) .sheet { position: relative; }
+  .page:is([data-tech="go"], [data-tech="traefik"]) .sheet::after { content: ""; position: absolute; top: 0; right: 12%; width: 110px; height: 92px; background: var(--mascot) top / 110px no-repeat; rotate: 180deg; pointer-events: none; animation: hang .7s .8s cubic-bezier(.16, 1, .3, 1) both; }
+}
+.credit { margin: 1.5rem 0 0; font-size: .75rem; opacity: .75; }
+
+dialog { margin: 12vh auto auto; width: min(34rem, calc(100vw - 2rem)); background: var(--paper); color: var(--ink); border-radius: 18px; padding: 1rem; box-shadow: 0 24px 60px #0006; }
+dialog[open] { animation: drop .25s cubic-bezier(.16, 1, .3, 1); }
+dialog::backdrop { background: #16181ab3; }
+dialog input { width: 100%; background: transparent; border: 2px solid var(--accent); border-radius: 10px; padding: .6rem .9rem; margin-bottom: .75rem; }
+dialog ul { max-height: 50vh; overflow: auto; margin: 0; }
+dialog li a { display: flex; justify-content: space-between; border-radius: 10px; padding: .5rem .9rem; }
+dialog li a:hover, dialog li a:focus-visible { background: var(--accent); color: var(--on-accent); }
+
+/* Open book: text on the left page, code on the right page, a spine between. */
+@media (min-width: 1100px) {
+  article { display: flow-root; background: linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat; }
+  article > * { width: calc(50% - 2.5rem); }
+  article > .code { float: right; clear: right; }
+}
+@media (min-width: 801px) {
+  .menu::details-content { content-visibility: visible; }
+  .menu > summary { display: none; }
+}
+@media (max-width: 800px) {
+  .book { grid-template-columns: 1fr; padding: 0 .5rem .5rem; }
+  .cover { margin: 0 .5rem; }
+  header { padding: .75rem 1rem; }
+  h1 { font-size: 2rem; }
+}
+
+/* Page turn: the old sheet swings over its left edge and uncovers the new one. */
+::view-transition-group(.turn) { perspective: 2400px; }
+::view-transition-old(.turn) { z-index: 1; transform-origin: left center; backface-visibility: hidden; mix-blend-mode: normal; animation: turn .8s cubic-bezier(.45, 0, .2, 1) both; }
+::view-transition-new(.turn) { mix-blend-mode: normal; animation: none; }
+
+@keyframes turn { to { transform: rotateY(-110deg); } }
+@keyframes slide { from { translate: -100% 0; } }
+@keyframes peek { from { clip-path: inset(0 0 100% 0); translate: 0 100%; } to { clip-path: inset(0); } }
+@keyframes hang { from { clip-path: inset(100% 0 0 0); translate: 0 -100%; } to { clip-path: inset(0); } }
+@keyframes drop { from { opacity: 0; translate: 0 -1rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; }
+}
