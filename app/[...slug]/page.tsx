@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import { Shell } from "@/components/shell";
-import { getDocs, packages, techs } from "@/lib/docs";
+import { getDocs, packages, stepped, techs } from "@/lib/docs";
 
 // Every known page is prerendered, so reading params without a <Suspense> placeholder is intended.
 // A placeholder would flash empty and spoil the page turn.
@@ -35,11 +35,11 @@ export default async function Page({ params }: PageProps<"/[...slug]">) {
             {Object.entries(techs).map(([tech, label]) => {
               const pages = docs.filter((d) => d.tech === tech);
               return pages.length > 0 && (
-                <div key={tech}>
+                <div key={tech} data-steps={stepped.includes(tech) || undefined}>
                   <h2>{label}</h2>
                   {[...new Set(pages.map(section))].map((name) => {
                     const links = pages.filter((d) => section(d) === name).map((d) => (
-                      <Link key={d.href} href={d.href} aria-current={d.href === href ? "page" : undefined}>{d.title}</Link>
+                      <Link key={d.href} href={d.href} className={d.slug.length > 3 ? "sub" : undefined} aria-current={d.href === href ? "page" : undefined}>{d.title}</Link>
                     ));
                     return packages[name] ? (
                       <details key={name} className="pkg" open>
@@ -53,7 +53,7 @@ export default async function Page({ params }: PageProps<"/[...slug]">) {
                       </details>
                     ) : (
                       <div key={name}>
-                        {name && <h3>{name}</h3>}
+                        {name && <h3>{name.replaceAll("-", " ")}</h3>}
                         {links}
                       </div>
                     );

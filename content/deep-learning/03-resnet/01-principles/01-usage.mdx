@@ -1,0 +1,38 @@
+# Usage
+
+A ResNet turns **pixels into meaning** in many small steps. Each block keeps what is known so far and adds a small correction.
+
+## How the principles make this work
+1. **"Change nothing" is easy**, so you can stack many blocks without wrecking the result. More blocks allow more complex patterns.
+2. **The signal stays usable in both directions.** Image information reaches the end, and the error reaches the early layers, so every block can learn what is useful.
+
+The principles make deep training possible. The **usefulness comes from training**: on ImageNet, the network saw 1.28 million labelled images. Untrained, its output is meaningless.
+
+## The system (ResNet-34)
+
+| Stage | Shape | What it roughly holds |
+|---|---|---|
+| Image | 224×224×3 | Pixels |
+| First conv + pool | 56×56×64 | Edges, colours |
+| Blocks, 64 channels | 56×56×64 | Simple textures |
+| Blocks, 128 channels | 28×28×128 | Patterns |
+| Blocks, 256 channels | 14×14×256 | Object parts |
+| Blocks, 512 channels | 7×7×512 | Whole objects |
+| Average pool | 512 numbers | Summary of the image |
+| Final layer + softmax | 1000 numbers | Score for each class |
+
+The image gets **smaller in space but richer in meaning**: less "where", more "what". The right column is a typical pattern, not an exact split.
+
+## What you can get out
+
+| Take the output from | You get | Example use |
+|---|---|---|
+| **Final layer** | Class probabilities | "dog 92%, wolf 5%" |
+| **Average pool** | 512 numbers describing the image | Find similar images, or train a new classifier on your own classes |
+| **7×7 or 14×14 maps** | Features that still know *where* things are | Input for detection (boxes) or segmentation (pixel masks) |
+
+For boxes or masks, you add extra layers and train them. The paper did this with Faster R-CNN for detection.
+
+**In one sentence:** a trained ResNet refines pixels into a compact description of the image, and the layers you attach at the end decide whether that becomes a label, a match, a box or a mask.
+
+> The ResNet 18: the numbers after the model means the depth of the model. The number is the count of learned layers, and it should be as deep as the task and data can use, not as deep as possible.

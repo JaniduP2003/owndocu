@@ -1,0 +1,80 @@
+# DataLoader
+
+Takes samples from the Dataset, groups them into batches and can shuffle them. A batch is a group of samples the model processes together.
+
+```python
+DataLoader(dataset, batch_size=1, shuffle=None, num_workers=0,
+           collate_fn=None, pin_memory=False, drop_last=False)
+```
+
+These are the common parameters, not the full list.
+
+| Parameter | Meaning | Default |
+|---|---|---|
+| `dataset` | The Dataset to read from | required |
+| `batch_size` | Samples in one batch | `1` |
+| `shuffle` | New random order every epoch (one full pass over the data) | off |
+| `num_workers` | Extra processes that load data. `0` uses the main process | `0` |
+| `collate_fn` | Function that joins samples into a batch | built-in |
+| `pin_memory` | Uses memory that copies to the GPU faster | `False` |
+| `drop_last` | Drops the last batch if it is not full | `False` |
+
+**Returns:** an object you loop over. Each loop gives one batch.
+
+## Template for any project
+
+```python
+from torch.utils.data import DataLoader
+
+training_loader = DataLoader(training_dataset, batch_size=16, shuffle=True)
+validation_loader = DataLoader(validation_dataset, batch_size=16, shuffle=False)
+
+for batch_of_inputs, batch_of_targets in training_loader:
+    print(batch_of_inputs.shape)      # images: [16, channels, height, width]
+    break
+```
+
+## When you need `collate_fn`
+
+The built-in function stacks samples, so every sample must have the same shape.
+
+| Targets | Example | `collate_fn` |
+|---|---|---|
+| Same shape | one class number per image | not needed |
+| Different shapes | 2 objects in one image, 7 in another | needed |
+
+This version works when the inputs match in size but the targets do not:
+
+```python
+import torch
+
+def group_into_batch(list_of_samples):
+    all_inputs, all_targets = zip(*list_of_samples)
+    return torch.stack(all_inputs), list(all_targets)
+```
+
+## Usage in your notebook
+
+```python
+dataloader = DataLoader(dataset, batch_size=16, shuffle=True, collate_fn=group_into_batch)
+# images.shape -> [16, 3, 640, 640]
+# len(boxes)   -> 16
+```
+
+Each image has a different number of faces, so the boxes stay in a list.
+
+## Behaviour that matters
+
+- `len(dataloader)` is the number of **batches**, not samples. 100 samples with `batch_size=16` gives 7.
+- The last batch is smaller if the samples do not divide evenly. Here it has 4.
+- Shuffling is normal for training. Validation does not need it, because the order does not change the scores.
+- `stack expects each tensor to be equal size` means the shapes differ. Resize the inputs or use a `collate_fn`.
+- With `num_workers` above 0, a `lambda` as `collate_fn` can fail on Windows and macOS. Use a normal named function.
+
+---
+
+## When you do not need them
+
+Some libraries build their own. Ultralytics YOLO reads `data.yaml` and makes both itself. There, your own versions are only for viewing the data.
+
+Source: [PyTorch torch.utils.data](https://docs.pytorch.org/docs/2.14/data.html)

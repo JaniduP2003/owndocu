@@ -1,0 +1,50 @@
+# What's ResNet
+
+**Value:** get more accuracy by going deeper.
+
+**What got in the way:** in plain networks, every layer rebuilds its whole input. After many layers, useful information gets distorted, and training struggles to fix it. Past a certain depth, results get worse.
+
+## <mark>Principle</mark> 1: Make "change nothing" easy
+
+<img className="fig" src="/resnet-block.png" width="1224" height="692" alt="Figure 2. Residual learning: a building block. The input x goes through two weight layers with relu to give F(x); an identity path carries x around them and is added, giving F(x) + x, followed by relu." />
+
+A new layer should be able to leave a good result alone.
+
+- **Plain layer:** must learn to copy its input exactly, which is hard.
+- **ResNet block:** keeps the input and learns only a correction: **output = x + F(x)**
+
+Here, **x** is what came in and **F(x)** is the correction. If no correction is needed, F(x) goes to 0 and x passes through.
+
+**Example:** x = 10 and the ideal output is 10.2. A plain layer must produce the full 10.2. A ResNet block only has to learn **+0.2**.
+
+## <mark>Principle</mark> 2: Keep the signal usable in both directions
+- **Forward:** x has a direct path to later layers.
+- **Backward:** the error signal has a direct path to early layers, so they can keep learning.
+
+One connection does both jobs: the **skip connection**, which carries x around the layers.
+
+## The system
+
+```txt
+        ┌────── keep x ───────┐
+x ──────┤                     (+) ──► x + F(x) ──► next block
+        └─► learn F(x) ───────┘
+```
+
+1. **Block:** keeps x, learns a correction, adds the two.
+2. **Network:** stacks many blocks, so the result is refined step by step.
+3. **Training loop:** predict → measure the error → send it back through both paths → adjust each F(x) → repeat.
+
+- The dotted arrow is a skip connection where the shape changes.
+- Solid arrow: same shape, add x directly.
+
+<img className="fig" src="/resnet-34.png" width="375" height="889" alt="Three networks side by side: VGG-19, a 34-layer plain network and a 34-layer residual network. The residual network has solid skip arrows where the shape stays the same and dotted ones where it changes." />
+
+**How the system follows the <mark>principles</mark>:** the addition makes "change nothing" easy, and the same path carries the signal both ways. That made networks of 100+ layers practical to train.
+
+## Check yourself
+If you remove the skip connections from a 100-layer ResNet, which <mark>principle</mark> breaks?
+
+**Answer:** both. Each layer must rebuild its input again, and the direct signal path is gone.
+
+**In one sentence:** a ResNet is a deep network where each block keeps what it received and learns only what to change.

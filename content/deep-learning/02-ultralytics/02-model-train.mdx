@@ -1,0 +1,62 @@
+# model.train
+
+Fine-tunes YOLO on your faces. Fine-tuning means you start from a model that is already trained and continue on new data.
+
+```python
+model.train(trainer=None, **kwargs)
+```
+
+**Returns:** the final validation scores.
+
+## Usage in your code
+
+```python
+model = YOLO("yolo26s.pt")
+model.train(
+    data="data.yaml",
+    epochs=25,
+    imgsz=1280,
+    tile=768,
+    batch=16,
+    device=[0, 1],
+    patience=10,
+    close_mosaic=5,
+    save_period=1,
+    name="train_s",
+)
+```
+
+| Parameter | Meaning |
+|---|---|
+| `data` | The config file made by `create_data_yaml` |
+| `epochs` | Full passes over the training data |
+| `imgsz` | Model input size in pixels |
+| `tile` | Cuts images into 768 px windows, each enlarged to 1280 |
+| `batch` | Windows per step, 8 on each GPU |
+| `device` | Uses GPU 0 and GPU 1 |
+| `patience` | Stops after 10 epochs without improvement |
+| `close_mosaic` | Turns off mosaic (4 images joined into 1) for the last 5 epochs |
+| `save_period` | Saves a checkpoint every epoch |
+| `name` | Name of the results folder |
+
+**Your result after 8.18 hours**
+
+| Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|
+| 0.855 | 0.697 | 0.781 | 0.425 |
+
+- **Precision:** how many drawn boxes are real faces.
+- **Recall:** how many real faces were found, about 70 in 100.
+- **mAP:** overall detection score. mAP50-95 uses stricter box matching than mAP50.
+
+## Behaviour that matters
+
+- `best.pt` and `last.pt` are saved in `runs/detect/train_s/weights/`.
+- `data="data.yaml"` is a relative path, so the notebook must run from `/kaggle/working`.
+- `batch` is the total for all GPUs, not for each one. Lower it first if GPU memory runs out.
+- All layers were trained, because `freeze` was not set.
+- One val image with an out-of-range box was skipped, so 2,575 were used.
+
+---
+
+Sources: [Train mode](https://docs.ultralytics.com/modes/train), [Model reference](https://docs.ultralytics.com/reference/engine/model), [High-resolution tiling](https://docs.ultralytics.com/guides/high-resolution-tiling)

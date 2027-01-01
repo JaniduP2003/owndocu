@@ -1,0 +1,77 @@
+# Dataset
+
+They do two different jobs:
+
+```
+files on disk  →  Dataset (gives 1 sample)  →  DataLoader (gives 1 batch)  →  model
+```
+
+Tells PyTorch how many samples you have and how to open one of them. A sample is one input with its answer, such as an image and its label.
+
+```python
+class YourDataset(Dataset):
+    def __init__(self, ...): ...
+    def __len__(self): ...
+    def __getitem__(self, index): ...
+```
+
+| Method | Job | Returns |
+|---|---|---|
+| `__init__` | Save the folder paths and list the files | nothing |
+| `__len__` | Count the samples | a whole number |
+| `__getitem__(index)` | Open one sample | `(input, target)` |
+
+## Template for any project
+
+```python
+import os
+from torch.utils.data import Dataset
+
+class CustomDataset(Dataset):
+    def __init__(self, input_folder, target_folder, load_input, load_target, transform=None):
+        self.input_folder = input_folder
+        self.target_folder = target_folder
+        self.load_input = load_input          # function that opens one input file
+        self.load_target = load_target        # function that opens one target file
+        self.transform = transform
+        self.input_file_names = sorted(os.listdir(input_folder))
+
+    def __len__(self):
+        return len(self.input_file_names)
+
+    def __getitem__(self, index):
+        input_file_name = self.input_file_names[index]
+        name_without_extension = os.path.splitext(input_file_name)[0]
+
+        input_sample = self.load_input(os.path.join(self.input_folder, input_file_name))
+        if self.transform:
+            input_sample = self.transform(input_sample)
+
+        target = self.load_target(os.path.join(self.target_folder, name_without_extension + ".txt"))
+        return input_sample, target
+```
+
+## What changes for each task
+
+| Task | Input | Target |
+|---|---|---|
+| Image classification | image | one class number |
+| Object detection | image | boxes `[number_of_objects, 4]` and classes |
+| Segmentation | image | mask image |
+| Text classification | token numbers | one class number |
+| Table data | row of numbers | one value |
+
+## Usage in your notebook
+
+`FaceDataset` follows this pattern. The input is a `.jpg`, and the target is the box list from the `.txt` file with the same name.
+
+```python
+dataset = FaceDataset(data_dir='.../dataset/train')
+image, boxes = dataset[1]
+```
+
+## Behaviour that matters
+
+- Open files in `__getitem__`, not in `__init__`. Otherwise all the data is loaded into memory at once.
+- Use `sorted()`, because `os.listdir` does not promise an order.
+- If `transform` flips, crops or rotates an image, boxes and masks must change too. A plain resize does not affect boxes stored as fractions.

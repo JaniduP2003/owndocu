@@ -1,0 +1,51 @@
+# create_data_yaml
+
+Writes the config file that tells YOLO where the images are and what the classes are called. YAML is a plain text format for settings.
+
+```python
+create_data_yaml(path_to_classes_txt, path_to_data_yaml)
+```
+
+**Parameters**
+- `path_to_classes_txt`: a text file with one class name per line.
+- `path_to_data_yaml`: where to save the config file.
+
+**Returns:** `None`. The result is the saved file.
+
+## Usage in your code
+
+```python
+path_to_classes_txt = '/kaggle/working/classes.txt'
+path_to_data_yaml = '/kaggle/working/data.yaml'
+
+with open(path_to_classes_txt, 'w') as f:
+  f.write('face\n')
+
+create_data_yaml(path_to_classes_txt, path_to_data_yaml)
+```
+
+The dataset has no `classes.txt`, so the code makes one first. The function then writes this:
+
+```yaml
+path: /tmp/dataset
+train: train/images
+val: val/images
+nc: 1
+names:
+- face
+```
+
+| Key | Meaning |
+|---|---|
+| `path` | Main dataset folder |
+| `train`, `val` | Image folders inside `path` |
+| `nc` | Number of classes |
+| `names` | Class names. The first one is class `0` |
+
+## Behaviour that matters
+
+- Only image folders are listed. YOLO finds labels by changing `images` to `labels` in the path.
+- `/tmp/dataset` is fixed inside the function. The `shutil.copytree` cell must run first to create it.
+- If `classes.txt` is missing, the function prints a message and stops. No error is raised, so a later cell fails instead.
+- Blank lines in `classes.txt` are skipped.
+- `sort_keys=False` keeps the keys in the written order.

@@ -29,9 +29,20 @@ After a rebuild, restart any running `next start`: the old process serves pages 
 **Content drives everything.** `getDocs()` in `lib/docs.ts` scans `content/<tech>/[section]/*.mdx` and returns the one ordered list behind the header links, sidebar, search, previous/next and `generateStaticParams`.
 
 - Order is the file path sort. `01-` prefixes on files and folders are stripped from URLs.
-- The sidebar (`app/[...slug]/page.tsx`) shows a `[section]` folder in one of two ways:
-  - **Package:** listed in `packages` (`lib/docs.ts`, folder name to import path). It is a collapsible `<details className="pkg">` folder with a box icon, the import path in mono and a "package" tag, its pages nested on a vertical line. Add every new code package there.
-  - **Any other section:** a plain heading with a rule beside it. Method pages (such as `getToken()`) go in a `methods` section.
+- The sidebar (`app/[...slug]/page.tsx`) has three styles. Pick by what the pages are, and ask the owner if it is unclear:
+
+  | Style | Use when | How to turn it on | Example |
+  |---|---|---|---|
+  | **Section** (the default): plain heading with a rule beside it | Pages share a topic or a library | Put them in a `content/<tech>/NN-name/` folder | Clerk `methods`, `data organizing`, `ultralytics` |
+  | **Package**: collapsible `<details className="pkg">` with box icon, import path in mono and a "package" tag | The owner presents the folder as a code package you import | Add folder name and import path to `packages` in `lib/docs.ts` | Go `net/http` |
+  | **Steps**: a ring per page, joined inside each section, filled on the current page, names in mono | The pages are used in order, like an ML pipeline (load data, configure, train) | Add the technology to `stepped` in `lib/docs.ts` | Deep Learning |
+
+  - A library is not automatically a package: `ultralytics` is a plain section because the owner asked for that.
+  - Steps is set per technology and combines with sections. File prefixes (`01-`) must follow the order of use. Names must fit on one line, or the joining line breaks.
+  - A sub-page sits under its parent page: put it in a folder with the parent file's name (`01-principles.mdx` and `01-principles/01-usage.mdx`).
+  - A section heading is the folder name with `-` shown as a space.
+  - Method pages (such as `getToken()`) go in a `methods` section.
+  - For a section of functions or classes, write one page each, with its name as the `# ` title (`Dataset`, `model.train`) and `##` for its parts.
 - Hide only the phone menu's own summary (`.menu > summary`); package folders need theirs on wide screens.
 - The title is the first `# ` line, taken as raw text, so keep backticks out of it.
 - A new technology needs a folder and an entry in `techs`. It appears only once it has a page.
@@ -43,6 +54,12 @@ After a rebuild, restart any running `next start`: the old process serves pages 
 2. `mdx-components.tsx` drops the highlighter's `<figure>` and wraps each `<pre>` in `.code` with a language bar and Copy button.
 3. `app/[...slug]/page.tsx` imports the MDX file into `<article>`.
 4. `app/globals.css` lays out the open book: from 1100px, `.code` blocks float into the right half and stack there. Text on the left flows without gaps, so a block may sit lower than its section; `<Show>` links the two. Never add `clear` to headings or text. `.code` must stay a direct child of `article`.
+
+Fence ASCII drawings as ```` ```txt ````: those blocks shrink and scroll instead of wrapping.
+
+A figure goes in `public/` and into MDX as `<img className="fig" ...>` with `width`, `height` and `alt`; it sits on the code side.
+
+In Deep Learning, mark an important note with `>`: it shows as a ruled quote in italic mono.
 
 **`<Show n={1} />`** in MDX adds a "Highlight code" button that lights the n-th code block of that page for 1 second. Check the numbers after adding or removing a code block.
 
