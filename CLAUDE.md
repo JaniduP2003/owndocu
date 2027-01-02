@@ -79,6 +79,8 @@ In Deep Learning, mark an important note with `>`: it shows as a ruled quote in 
 
 **Page turn** is a React `<ViewTransition name="sheet">` around the sheet, animated by the `::view-transition-*(.turn)` rules.
 
+**Colour spread** between sections is the same view transition: everything outside the sheet is `root`, and the new page is revealed in a circle from the click (`--x`, `--y`, set by the script in `app/layout.tsx`). Never animate the live page beside it: its colours change at once and flash. Keep `view-transition-name: root` inline on `<html>`, or React often skips `root`. Back and Forward do not animate.
+
 **Never style globally from page content** (`:has`, `body` rules). With `cacheComponents`, pages you leave stay in the document, hidden, and would leak their styles. Each page renders its own header through `<Shell>`.
 
 **Theme** is `data-theme` on `<html>`, set before first paint by the inline script in `app/layout.tsx`.

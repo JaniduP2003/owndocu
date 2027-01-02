@@ -152,6 +152,12 @@ dialog li a:hover, dialog li a:focus-visible { background: var(--accent); color:
 ::view-transition-old(.turn) { z-index: 1; transform-origin: left center; backface-visibility: hidden; mix-blend-mode: normal; animation: turn .8s cubic-bezier(.45, 0, .2, 1) both; }
 ::view-transition-new(.turn) { mix-blend-mode: normal; animation: none; }
 
+/* Section change: everything outside the sheet is `root`. The new page spreads over the old one in a circle
+   from where you clicked (--x and --y, set in app/layout.tsx), so its colour and text change together. */
+::view-transition-old(root) { mix-blend-mode: normal; animation: none; }
+::view-transition-new(root) { mix-blend-mode: normal; animation: spread .7s ease-out both; }
+
+@keyframes spread { from { clip-path: circle(0 at var(--x, 50%) var(--y, 0px)); } to { clip-path: circle(150vmax at var(--x, 50%) var(--y, 0px)); } }
 @keyframes turn { to { transform: rotateY(-110deg); } }
 @keyframes slide { from { translate: -100% 0; } }
 @keyframes peek { from { clip-path: inset(0 0 100% 0); translate: 0 100%; } to { clip-path: inset(0); } }
