@@ -1,0 +1,11 @@
+# Clear space
+
+Use these commands when you encounter storage limitations. This deletes the Docker without removing the databases.
+
+<Show n={1} />
+
+```bash
+docker builder prune -af     # old build cache, about 4.5 GB
+docker volume prune -f       # leftover unnamed volumes, about 4.3 GB
+docker image prune -af       # images no container uses, up to 6 GB
+```

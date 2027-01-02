@@ -1,0 +1,93 @@
+# docker compose watch
+
+It runs your app in a container and **watches** your files. When you save one, Compose (the Docker tool that runs the services in `docker-compose.yml`) updates the container, so you don't rebuild by hand.
+
+```bash
+docker compose watch [SERVICE...]
+```
+
+Without `SERVICE`, it watches every service with a `develop.watch` block. It keeps running until you press `Ctrl+C`.
+
+<Show n={1} />
+
+## Usage in your code
+
+From `docker-compose.yml`:
+
+```yaml
+develop:
+  watch:
+    - path: .
+      action: sync          # copy changed files into the container
+      target: /app
+      ignore:
+        - node_modules/
+        - .next/
+    - path: package-lock.json
+      action: rebuild       # build a new image and replace the container
+```
+
+- **`sync`:** you save a file, Compose copies it to `/app`, and `next dev` reloads it. Your log line `Syncing service "frontend" after 1 changes` is this step.
+- **`rebuild`:** installing or removing a package changes `package-lock.json`, so `npm ci` runs again in a new image.
+- **`ignore`:** the container keeps its own `node_modules` and `.next`.
+
+<Show n={2} />
+
+## Behaviour that matters
+
+- **First start:** it builds the image. `CACHED` in your log means Docker reused earlier steps.
+- **Env files:** `.env` and `.env.local` are in `.dockerignore`, so they aren't synced. After editing them, run `docker compose watch` again.
+- **App logs:** watch shows sync messages. For Next.js errors, run `docker compose logs -f frontend` in a second terminal.
+- **Network:** `socialeka-net` is `external`, so it must exist before you start.
+
+**Without the watcher:**
+
+```yaml
+services:
+  frontend:
+    build: .
+    ports:
+      - "3030:3030"
+```
+
+```bash
+docker compose up --build
+```
+
+You edit a file and nothing changes. You press `Ctrl+C` and run the command again to see it.
+
+<Show n={[3, 4]} />
+
+**With the watcher:**
+
+```yaml
+services:
+  frontend:
+    build: .
+    ports:
+      - "3030:3030"
+    develop:
+      watch:
+        - path: .
+          action: sync
+          target: /app
+          ignore:
+            - node_modules/
+            - .next/
+        - path: package-lock.json
+          action: rebuild
+```
+
+```bash
+docker compose watch
+```
+
+You edit a file and the page updates by itself. You add a package and it rebuilds by itself.
+
+<Show n={[5, 6]} />
+
+## Official Docker docs
+
+- [Use Compose Watch](https://docs.docker.com/compose/how-tos/file-watch/)
+- [`docker compose watch` command](https://docs.docker.com/reference/cli/docker/compose/watch/)
+- [`develop.watch` in the Compose file](https://docs.docker.com/reference/compose-file/develop/)

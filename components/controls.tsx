@@ -82,9 +82,9 @@ export function Search({ docs }: { docs: { href: string; title: string; label: s
   );
 }
 
-// Lights up the n-th code block of the page for 1 second. Pressing again, or another button, turns it off.
+// Lights up the n-th code block of the page (or several, n={[3, 4]}) for 1 second. Pressing again, or another button, turns it off.
 let timer: ReturnType<typeof setTimeout>;
-export function Show({ n }: { n: number }) {
+export function Show({ n }: { n: number | number[] }) {
   return (
     <p>
       <button
@@ -95,13 +95,13 @@ export function Show({ n }: { n: number }) {
           const article = button.closest("article")!;
           const on = button.ariaPressed !== "true";
           article.querySelectorAll(".show").forEach((b) => (b.ariaPressed = "false"));
-          article.querySelectorAll(".code").forEach((c, i) => c.classList.toggle("lit", on && i === n - 1));
+          article.querySelectorAll(".code").forEach((c, i) => c.classList.toggle("lit", on && [n].flat().includes(i + 1)));
           button.ariaPressed = String(on);
           clearTimeout(timer);
           if (on)
             timer = setTimeout(() => {
               button.ariaPressed = "false";
-              article.querySelector(".lit")?.classList.remove("lit");
+              article.querySelectorAll(".lit").forEach((c) => c.classList.remove("lit"));
             }, 1000);
           if (on) article.querySelector(".lit")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
         }}

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-export const techs: Record<string, string> = { go: "Go", python: "Python", clerk: "Clerk", nextjs: "Next.js", traefik: "Traefik", "deep-learning": "Deep Learning" };
+export const techs: Record<string, string> = { go: "Go", python: "Python", clerk: "Clerk", nextjs: "Next.js", traefik: "Traefik", docker: "Docker", "deep-learning": "Deep Learning" };
 
 // Section folders that are code packages, shown with their import path.
 export const packages: Record<string, string> = { "net-http": "net/http" };

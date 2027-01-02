@@ -19,10 +19,20 @@ After a rebuild, restart any running `next start`: the old process serves pages 
 
 ## Project rules
 
+- **Only run read commands.** Run shell commands that only read (`ls`, `cat`, `grep`, `git status`, `git diff`, `git log`). Never run a command that changes files, git, Docker or the system, including the ones above; give it to the owner to run instead.
 - **The owner writes the content.** Never invent theory or documentation text. When asked to add their notes, keep the wording and report every edit.
 - **Keep the code minimal.** Prefer native elements (`<dialog>`, `<details>`), CSS and short files over new components or dependencies.
 - **Paper, ink and one accent per language,** used through `--desk`, `--on-desk`, `--accent` and `--on-accent`, never literals. `<Shell tech>` (`components/shell.tsx`) picks the set (`app/globals.css`), so a new technology needs a rule there or it gets violet. Check light and dark. Syntax colours in code blocks (VS Code Light+ / Dark+) are the one exception.
 - **Motion** must be switched off under `prefers-reduced-motion`.
+
+## Lessons from past sessions
+
+- **Highlight before and after code.** When a page compares two versions ("Without" and "With"), give both a highlight button, not only the main one.
+- **One button per example.** Code blocks that belong together (a YAML file and its command) share one button, `<Show n={[3, 4]} />`. Never put two "Highlight code" buttons side by side.
+- **Adapt pasted notes to the page.** The note's top heading becomes the `# ` title and `###` becomes `##`. Relative file links (`[.dockerignore](.dockerignore)`) break on the site, so keep the name as code text. Report these edits.
+- **Check claims that risk data.** If a note says a command is safe (such as "without removing the databases") and it is not always true, keep the wording and tell the owner. `docker volume prune -f` deletes unused unnamed volumes, including any database data in them.
+- **A logo goes inside the page.** The owner rejected the Docker logo in the sidebar. It sits above the title on each Docker page (`article::before` in `app/globals.css`, from `public/docker.png`). A wide wordmark is not a mascot, so do not hang or peek it.
+- **A direct request beats the read-only rule, once.** When the owner asks for something that needs a write command (such as "save this image in public"), run only that command and say so. The rule still holds afterwards.
 
 ## Architecture
 
@@ -61,7 +71,7 @@ A figure goes in `public/` and into MDX as `<img className="fig" ...>` with `wid
 
 In Deep Learning, mark an important note with `>`: it shows as a ruled quote in italic mono.
 
-**`<Show n={1} />`** in MDX adds a "Highlight code" button that lights the n-th code block of that page for 1 second. Check the numbers after adding or removing a code block.
+**`<Show n={1} />`** in MDX adds a "Highlight code" button that lights the n-th code block of that page for 1 second (`n={[3, 4]}` lights several with one button). Check the numbers after adding or removing a code block.
 
 **Mascots** are CSS only: a technology with `--mascot` set, and listed in the mascot selectors in `app/globals.css`, gets one hanging over the right page and one peeking over a highlighted block. Add it to the credit line in `app/[...slug]/page.tsx` too.
 

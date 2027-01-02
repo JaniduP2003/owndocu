@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "docker:clean": "docker builder prune -af && docker volume prune -f && docker image prune -af"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.2.0",
